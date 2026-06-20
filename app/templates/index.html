@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Paisa Ledger — UPI Expense Tracker</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">₹</span>
+    <div>
+      <h1>Paisa Ledger</h1>
+      <p class="tagline">Drop a payment screenshot. It reads itself.</p>
+    </div>
+  </div>
+  <div class="health-pill" id="health-pill">checking system…</div>
+</header>
+
+<main>
+  <section class="upload-zone" id="dropzone">
+    <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" hidden />
+    <div class="upload-inner">
+      <div class="perforation" aria-hidden="true"></div>
+      <p class="upload-title">Drop a UPI screenshot here</p>
+      <p class="upload-sub">GPay · PhonePe · Paytm · or any payment confirmation</p>
+      <button class="btn-primary" id="browse-btn" type="button">Choose screenshot</button>
+    </div>
+  </section>
+
+  <div class="status-line" id="status-line" aria-live="polite"></div>
+
+  <section class="ledger-grid">
+    <div class="ledger-main">
+      <div class="section-head">
+        <h2>Ledger</h2>
+        <span class="count-badge" id="expense-count">{{ expenses|length }} entries</span>
+      </div>
+
+      <div class="receipt-strip" id="receipt-strip">
+        {% if expenses|length == 0 %}
+        <p class="empty-state">No entries yet. Upload your first screenshot above — that's the only way in.</p>
+        {% endif %}
+        {% for e in expenses %}
+        <article class="receipt-row {% if e.confidence < 0.5 %}needs-review{% endif %}" data-id="{{ e.id }}">
+          <div class="receipt-amount">
+            {% if e.amount %}₹{{ "%.2f"|format(e.amount) }}{% else %}<span class="unknown">—</span>{% endif %}
+          </div>
+          <div class="receipt-mid">
+            <div class="receipt-merchant">{{ e.merchant or "Unrecognized merchant" }}</div>
+            <div class="receipt-meta">{{ e.created_at }}</div>
+          </div>
+          <div class="receipt-category">{{ e.category }}</div>
+          {% if e.confidence < 0.5 %}
+          <div class="review-flag" title="Low OCR confidence — verify this entry">review</div>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="ledger-side">
+      <div class="section-head">
+        <h2>By category</h2>
+      </div>
+      <div class="category-bars" id="category-bars">
+        {% if summary|length == 0 %}
+        <p class="empty-state-small">Categories appear once you log spends.</p>
+        {% endif %}
+        {% set max_total = summary|map(attribute='total')|max if summary|length > 0 else 1 %}
+        {% for s in summary %}
+        <div class="cat-row">
+          <div class="cat-label">
+            <span>{{ s.category }}</span>
+            <span class="cat-amount">₹{{ "%.0f"|format(s.total) }}</span>
+          </div>
+          <div class="cat-bar-track">
+            <div class="cat-bar-fill" style="width: {{ (s.total / max_total * 100) if max_total > 0 else 0 }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer class="footer-note">
+  <span>OCR: Tesseract (local) · Parsing: rule-based extraction · Storage: SQLite</span>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

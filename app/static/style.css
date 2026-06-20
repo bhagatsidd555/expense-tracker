@@ -1,0 +1,285 @@
+/*
+  Design concept: "Paisa Ledger" — visual identity drawn from the literal
+  subject matter (thermal-printer payment receipts), not a generic admin
+  dashboard template.
+
+  Palette:
+    --paper:    #F7F3EC  (receipt paper)
+    --ink:      #1F2421  (thermal print ink, near-black, not pure black)
+    --ink-soft: #5B5F5A  (faded receipt ink)
+    --rupee:    #C75D3C  (terracotta accent — used once, deliberately, as
+                          the "stamp" color: amounts, the brand glyph)
+    --line:     #D8D2C4  (perforation / hairline rule color)
+    --review:   #B8443A  (review flag — distinct from rupee accent)
+
+  Type:
+    Display/brand: 'Courier Prime' — monospace evokes thermal receipt print
+    Body/UI:       'IBM Plex Sans' — clean, neutral, readable at small sizes
+    Numerals:      tabular-nums on all amounts so the ledger column aligns
+
+  Signature element: the receipt-row perforation edge + dashed divider,
+  echoing a torn payment slip — the one place we spend visual "boldness".
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --paper: #F7F3EC;
+  --paper-raised: #FFFFFF;
+  --ink: #1F2421;
+  --ink-soft: #5B5F5A;
+  --rupee: #C75D3C;
+  --line: #D8D2C4;
+  --review: #B8443A;
+  --good: #4F7858;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.brand-mark {
+  font-family: 'Courier Prime', monospace;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--rupee);
+  border: 2px solid var(--rupee);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+h1 {
+  font-family: 'Courier Prime', monospace;
+  font-size: 22px;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.health-pill {
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink-soft);
+}
+.health-pill.ok { color: var(--good); border-color: var(--good); }
+.health-pill.error { color: var(--review); border-color: var(--review); }
+
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 36px 24px 60px;
+}
+
+.upload-zone {
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  background: var(--paper-raised);
+  padding: 36px 24px;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+}
+.upload-zone.drag-over {
+  border-color: var(--rupee);
+  background: #FFF8F4;
+}
+
+.perforation {
+  width: 60px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px);
+  margin: 0 auto 18px;
+}
+
+.upload-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.upload-sub {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 0 0 18px;
+}
+
+.btn-primary {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  padding: 11px 22px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.btn-primary:hover { background: var(--rupee); }
+.btn-primary:focus-visible { outline: 2px solid var(--rupee); outline-offset: 2px; }
+
+.status-line {
+  min-height: 22px;
+  text-align: center;
+  font-size: 13px;
+  font-family: 'Courier Prime', monospace;
+  color: var(--ink-soft);
+  margin: 14px 0;
+}
+.status-line.error { color: var(--review); }
+.status-line.success { color: var(--good); }
+
+.ledger-grid {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 28px;
+  margin-top: 18px;
+}
+
+@media (max-width: 720px) {
+  .ledger-grid { grid-template-columns: 1fr; }
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 8px;
+}
+.section-head h2 {
+  font-family: 'Courier Prime', monospace;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 0;
+}
+.count-badge {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-family: 'Courier Prime', monospace;
+}
+
+.receipt-strip {
+  display: flex;
+  flex-direction: column;
+}
+
+.receipt-row {
+  display: grid;
+  grid-template-columns: 100px 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 6px;
+  border-bottom: 1px dashed var(--line);
+  background: var(--paper-raised);
+}
+.receipt-row:first-child { border-top: 1px dashed var(--line); }
+
+.receipt-amount {
+  font-family: 'Courier Prime', monospace;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--rupee);
+  font-variant-numeric: tabular-nums;
+}
+.receipt-amount .unknown { color: var(--ink-soft); }
+
+.receipt-merchant { font-weight: 600; font-size: 14px; }
+.receipt-meta { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+.receipt-category {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.review-flag {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--review);
+  border: 1px solid var(--review);
+  border-radius: 3px;
+  padding: 2px 6px;
+}
+
+.needs-review { background: #FFFAF7; }
+
+.empty-state, .empty-state-small {
+  color: var(--ink-soft);
+  font-size: 13px;
+  padding: 24px 6px;
+  text-align: center;
+}
+
+.category-bars { display: flex; flex-direction: column; gap: 14px; }
+.cat-row { font-size: 13px; }
+.cat-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.cat-amount {
+  font-family: 'Courier Prime', monospace;
+  color: var(--rupee);
+  font-variant-numeric: tabular-nums;
+}
+.cat-bar-track {
+  height: 6px;
+  background: var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.cat-bar-fill {
+  height: 100%;
+  background: var(--ink);
+  border-radius: 3px;
+}
+
+.footer-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+  font-family: 'Courier Prime', monospace;
+  padding: 20px;
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
